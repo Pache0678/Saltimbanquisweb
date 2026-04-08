@@ -1,0 +1,39 @@
+<nav>
+    <div class="logo-wrap" routerLink="/">
+        <div class="logo-text">Saltimbanquis club</div>
+    </div>
+
+    <div class="nav-menu" [class.open]="isMenuOpen">
+        <div class="nav-item">
+            <span>CENTROS ▾</span>
+            <div class="dropdown">
+                @for (centro of centers(); track centro.id) {
+                    <a [routerLink]="'/' + centro.slug" (click)="closeMenu()">{{ centro.slug.toUpperCase() }}</a>
+                }
+            </div>
+        </div>
+        <div class="nav-item"><a routerLink="/tarifas" (click)="closeMenu()">TARIFAS</a></div>
+
+        <ng-container *ngIf="!isLoggedIn">
+            <div class="nav-item"><a routerLink="/registro" (click)="closeMenu()">REGISTRO</a></div>
+            <div class="nav-item"><a routerLink="/login" (click)="closeMenu()">INICIAR SESIÓN</a></div>
+        </ng-container>
+
+        <ng-container *ngIf="isLoggedIn">
+            <div class="nav-item"><a routerLink="/area-cliente" (click)="closeMenu()">ÁREA CLIENTE</a></div>
+            <div class="nav-item"><a (click)="onLogout()" style="cursor: pointer;">CERRAR SESIÓN</a></div>
+        </ng-container>
+        <div class="nav-item">
+            <span>INFORMACIÓN ▾</span>
+            <div class="dropdown">
+                <a routerLink="/contacto" (click)="closeMenu()">CONTACTO</a>
+                <a routerLink="/faq" (click)="closeMenu()">PREGUNTAS</a>
+            </div>
+        </div>
+        <button class="nav-cta" routerLink="/reserva" (click)="onReservaClick()">RESERVA YA</button>
+    </div>
+
+    <div class="hamburger" (click)="toggleMenu()">
+        <span></span><span></span><span></span>
+    </div>
+</nav>

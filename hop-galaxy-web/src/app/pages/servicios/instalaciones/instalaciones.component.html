@@ -1,0 +1,70 @@
+<div class="detail-wrap">
+  <div class="detail-hero" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('assets/instalaciones.png') center/cover;">
+    <div class="hero-content">
+      <div class="section-tag">🏟️ Nuestras Zonas</div>
+      <h1>Nuestras Instalaciones</h1>
+      <p>Entra en un universo de salto y diversión</p>
+    </div>
+  </div>
+
+  <div class="detail-content">
+    <div class="back-link">
+      <a (click)="goBack()">← Volver al centro</a>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-text">
+        <h2>Un espacio diseñado para ti</h2>
+        <p>En Saltimbanquis Club contamos con instalaciones de última generación diseñadas para garantizar la máxima diversión y seguridad. Diferentes zonas adaptadas a todas las edades y niveles de experiencia.</p>
+        
+        <div class="features-list">
+          <div class="feature-item">
+            <span class="icon">🟦</span>
+            <div>
+              <h3>Main Court</h3>
+              <p>Nuestra pista principal con decenas de trampolines interconectados para saltar sin parar.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="icon">☁️</span>
+            <div>
+              <h3>Foam Pit</h3>
+              <p>Salta desde nuestras plataformas a una piscina gigante de cubos de espuma suave.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="icon">🏀</span>
+            <div>
+              <h3>Slam Dunk</h3>
+              <p>Canastas de baloncesto sobre trampolines para que hagas los mates más espectaculares.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pricing-sidebar">
+        <div class="card pricing-card">
+          <div class="card-header">
+            <h3>Juego Libre</h3>
+          </div>
+          <div class="card-body">
+            <div *ngIf="loading()" style="text-align: center; padding: 1rem;">
+              <p>Cargando precios...</p>
+            </div>
+
+            <div *ngFor="let t of tarifas(); let last = last">
+              <div class="pack-item">
+                <h4>{{ t.name }}</h4>
+                <p>{{ t.note }}</p>
+                <div class="price">{{ t.price }}{{ t.unit || '€' }} <span *ngIf="t.who">/ {{ t.who }}</span></div>
+              </div>
+              <hr *ngIf="!last">
+            </div>
+
+            <button class="btn-primary btn-cta" (click)="selectService()" style="width:100%; margin-top:1.5rem;">Reservar ahora</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

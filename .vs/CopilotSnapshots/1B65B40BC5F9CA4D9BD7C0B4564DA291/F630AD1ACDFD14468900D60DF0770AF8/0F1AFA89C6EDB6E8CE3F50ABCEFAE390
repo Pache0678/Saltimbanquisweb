@@ -1,0 +1,130 @@
+﻿using MongoDB.Driver;
+using HopGalaxy.Api.Models;
+using System.Text.Json;
+using MongoDB.Bson;
+
+namespace HopGalaxy.Api.Services;
+
+public class MigrationService
+{
+    private readonly MongoDbService _mongo;
+    private readonly StorageService _storage;
+    private readonly ILogger<MigrationService> _logger;
+
+    public MigrationService(MongoDbService mongo, StorageService storage, ILogger<MigrationService> logger)
+    {
+        _mongo = mongo;
+        _storage = storage;
+        _logger = logger;
+    }
+
+    public async Task MigrateAsync()
+    {
+        try
+        {
+            _logger.LogInformation("Starting data migration from JSON to MongoDB...");
+
+            // Migrate Users
+            var users = await _storage.GetDataAsync(d => d.Users);
+            if (users.Any() && await _mongo.Users.CountDocumentsAsync(new BsonDocument()) == 0)
+            {
+                _logger.LogInformation("Migrating {Count} users...", users.Count);
+                await _mongo.Users.InsertManyAsync(users);
+            }
+
+            // Migrate Bookings
+            var bookings = await _storage.GetDataAsync(d => d.Bookings);
+            if (bookings.Any() && await _mongo.Bookings.CountDocumentsAsync(new BsonDocument()) == 0)
+            {
+                _logger.LogInformation("Migrating {Count} bookings...", bookings.Count);
+                var mongoBookings = bookings.Select(b => new Booking
+                {
+                    UserEmail = b.UserEmail,
+                    CreatedAt = b.CreatedAt,
+                    Details = BsonDocument.Parse(b.Details.GetRawText())
+                }).ToList();
+                await _mongo.Bookings.InsertManyAsync(mongoBookings);
+            }
+
+            // Migrate Consents
+            var consents = await _storage.GetDataAsync(d => d.Consents);
+            if (consents.Any() && await _mongo.Consents.CountDocumentsAsync(new BsonDocument()) == 0)
+            {
+                _logger.LogInformation("Migrating {Count} consents...", consents.Count);
+                await _mongo.Consents.InsertManyAsync(consents);
+            }
+
+            // Seed initial Centers/Tarifas if empty
+            await SeedInitialDataAsync();
+
+            _logger.LogInformation("Migration completed successfully.");
+        }
+        catch (TimeoutException ex)
+        {
+            _logger.LogWarning(ex, "MongoDB connection timeout during migration. Using local storage fallback.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Error during migration. Application will continue with limited functionality.");
+        }
+    }
+
+    private async Task SeedInitialDataAsync()
+    {
+        if (await _mongo.Centers.CountDocumentsAsync(new BsonDocument()) == 0)
+        {
+            _logger.LogInformation("Seeding initial center data...");
+            var centers = new List<Center>
+            {
+                new Center { 
+                    Name = "Saltimbanquis club Barajas", 
+                    Slug = "barajas", 
+                    Address = "Calle Campezo, 3 (Local 6), 28022 Madrid",
+                    Phone = "666 06 85 96",
+                    Email = "barajas@saltimbanquisclub.com",
+                    Schedules = new List<ScheduleRow> {
+                        new ScheduleRow { Day = "Lunes - Jueves", Hours = "16:00 - 21:00" },
+                        new ScheduleRow { Day = "Viernes", Hours = "16:00 - 22:00" },
+                        new ScheduleRow { Day = "Sábado", Hours = "11:00 - 22:00" },
+                        new ScheduleRow { Day = "Domingo", Hours = "11:00 - 21:00" }
+                    }
+                },
+                new Center { 
+                    Name = "Saltimbanquis club Boadilla", 
+                    Slug = "boadilla", 
+                    Address = "Crta. de Majadahonda, 50, C.C. El Palacio, 28660 Madrid",
+                    Phone = "630 69 06 19",
+                    Email = "info@saltimbanquisclub.com",
+                     Schedules = new List<ScheduleRow> {
+                        new ScheduleRow { Day = "Lunes - Jueves", Hours = "16:00 - 20:30" },
+                        new ScheduleRow { Day = "Viernes", Hours = "16:00 - 21:30" },
+                        new ScheduleRow { Day = "Sábado", Hours = "11:00 - 21:30" },
+                        new ScheduleRow { Day = "Domingo", Hours = "11:00 - 20:30" }
+                    }
+                }
+            };
+            await _mongo.Centers.InsertManyAsync(centers);
+        }
+
+        if (await _mongo.Tarifas.CountDocumentsAsync(new BsonDocument()) == 0)
+        {
+            _logger.LogInformation("Seeding initial pricing data...");
+            var tarifas = new List<Tarifa>
+            {
+                // Juego libre
+                new Tarifa { Name = "Bebé", Category = "juego", Who = "Hasta 2 años", Price = 0, Note = "Acompañado de adulto", Image = "assets/tarifa_bebe.png" },
+                new Tarifa { Name = "Infantil", Category = "juego", Who = "3 – 12 años", Price = 8, Unit = "€/hora", Note = "Calcetines incluidos", Image = "assets/tarifa_infantil.png" },
+                new Tarifa { Name = "Junior/Adulto", Category = "juego", Who = "13+ años", Price = 10, Unit = "€/hora", Note = "Calcetines incluidos", IsFeatured = true, FeaturedTag = "Más popular", Image = "assets/tarifa_junior.png" },
+                // Cumpleaños
+                new Tarifa { Name = "Pack Básico", Category = "cumple", Who = "Hasta 10 niños", Price = 150, Note = "1h trampolín + sala + tarta", Image = "assets/servicio_cumpleanos.png" },
+                new Tarifa { Name = "Pack Premium", Category = "cumple", Who = "Hasta 15 niños", Price = 220, Note = "2h trampolín + sala + catering", IsFeatured = true, FeaturedTag = "Recomendado", Image = "assets/servicio_cumpleanos.png" },
+                // Excursiones
+                new Tarifa { Name = "Grupo Escolar", Category = "excursion", Who = "Mínimo 20 alumnos", Price = 7, Unit = "€/niño", Note = "Monitor incluido", Image = "assets/servicio_excursiones.png" },
+                new Tarifa { Name = "Grupo Premium", Category = "excursion", Who = "Mínimo 30 personas", Price = 9, Unit = "€/pers.", Note = "Monitor + Snack", IsFeatured = true, FeaturedTag = "Destacado", Image = "assets/servicio_excursiones.png" },
+                // Fiesta privada
+                new Tarifa { Name = "Alquiler Privado", Category = "excursion", Who = "Parque en exclusiva", Price = 290, Unit = "€ (Desde)", Note = "Consultar disponibilidad", IsFeatured = true, FeaturedTag = "Exclusivo", Image = "assets/servicio_fiesta_privada.png" },
+            };
+            await _mongo.Tarifas.InsertManyAsync(tarifas);
+        }
+    }
+}

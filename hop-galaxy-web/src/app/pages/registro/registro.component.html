@@ -1,0 +1,31 @@
+<div class="reg-box">
+    <h2>Crear cuenta</h2>
+    <p>Regístrate para gestionar tus reservas y acceder a ofertas exclusivas</p>
+    <div class="reg-grid">
+        <div class="form-group"><label>Nombre</label><input type="text" name="nombre" [(ngModel)]="registerData.nombre" placeholder="Nombre"></div>
+        <div class="form-group"><label>Apellidos</label><input type="text" name="apellidos" [(ngModel)]="registerData.apellidos" placeholder="Apellidos"></div>
+        <div class="form-group col-span"><label>Email</label><input type="email" name="email" [(ngModel)]="registerData.email" placeholder="tu@email.com">
+        </div>
+        <div class="form-group"><label>Teléfono</label><input type="tel" name="telefono" [(ngModel)]="registerData.telefono" placeholder="6XX XXX XXX"></div>
+        <div class="form-group"><label>Fecha nacimiento</label><input type="date" name="fechaNacimiento" [(ngModel)]="registerData.fechaNacimiento"></div>
+        <div class="form-group col-span"><label>Contraseña</label><input type="password" name="password" [(ngModel)]="registerData.password" placeholder="••••••••">
+        </div>
+        <div class="form-group col-span"><label>Centro favorito</label>
+            <select name="centroFavorito" [(ngModel)]="registerData.centroFavorito">
+                <option value="Barajas">Barajas</option>
+                <option value="Boadilla">Boadilla del Monte</option>
+            </select>
+        </div>
+    </div>
+    <div style="margin:1.2rem 0; font-size:0.82rem; color:var(--text-muted); line-height:1.6;">
+        Al registrarte aceptas nuestros <a routerLink="/aviso-legal" style="color:var(--primary);">términos y condiciones</a> y la
+        <a routerLink="/aviso-legal" style="color:var(--primary);">política de privacidad</a>.
+    </div>
+    <div style="margin-bottom: 1.2rem; font-size:0.85rem; color:var(--text-muted); line-height:1.6; text-align: center">
+        ¿Ya tienes cuenta? <a routerLink="/login" style="color:var(--primary); font-weight: bold;">Inicia sesión aquí</a>
+    </div>
+    <button class="btn-submit" (click)="onRegister()" [disabled]="loading">
+        {{ loading ? 'CREANDO CUENTA...' : 'CREAR CUENTA' }}
+    </button>
+</div>
+

@@ -1,0 +1,13 @@
+<div class="toast-wrapper">
+    <div class="toast-card" [class.visible]="visible()" [class.success]="type() === 'success'" [class.error]="type() === 'error'" [class.info]="type() === 'info'">
+        <div class="toast-icon">
+            <span *ngIf="type() === 'success'">🚀</span>
+            <span *ngIf="type() === 'error'">⚠️</span>
+            <span *ngIf="type() === 'info'">💡</span>
+        </div>
+        <div class="toast-content">
+            {{ message() }}
+        </div>
+    </div>
+</div>
+

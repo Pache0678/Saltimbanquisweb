@@ -1,0 +1,128 @@
+<div class="page-header">
+  <h2>Gestión de Tarifas</h2>
+  <div class="header-actions">
+    <button class="btn-primary" (click)="addNewTarifa()">+ Añadir Tarifa</button>
+    <button class="btn-secondary" (click)="loadTarifas()">Recargar Datos</button>
+  </div>
+</div>
+
+<div *ngIf="error()" class="alert alert-danger">{{ error() }}</div>
+
+<div *ngIf="loading()" class="loading-state">
+  <div class="spinner"></div>
+  <p>Cargando datos...</p>
+</div>
+
+<div *ngIf="!loading() && !error()" class="content-grid">
+  <!-- List -->
+  <div class="card data-list">
+    <h3>Tarifas Actuales</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Categoría</th>
+          <th>Nombre</th>
+          <th>Precio</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of tarifas()">
+          <td><span class="badge" [ngClass]="t.category">{{ t.category }}</span></td>
+          <td>
+            {{ t.name }}
+            <span *ngIf="t.featuredTag || t.isFeatured" class="badge featured" [title]="t.featuredTag || 'Destacado'">{{ t.featuredTag || 'Destacado' }}</span>
+          </td>
+          <td><strong>{{ t.price }}€</strong> <small *ngIf="t.unit">{{ t.unit }}</small></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-small btn-secondary" (click)="editTarifa(t)">Editar</button>
+              <button class="btn-small btn-danger" *ngIf="t.id" (click)="deleteTarifa(t.id)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Form -->
+  <div class="card data-form" *ngIf="editingTarifa()">
+    <h3>{{ editingTarifa()?.id ? 'Editar' : 'Nueva' }} Tarifa: {{ editingTarifa()?.name || 'Nuevo Pack' }}</h3>
+    <form (ngSubmit)="saveTarifa()" #f="ngForm">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" [(ngModel)]="editingTarifa()!.name" name="name" required class="form-control" placeholder="Ej: Pack Premium">
+      </div>
+
+      <div class="form-group">
+        <label>Categoría</label>
+        <select [(ngModel)]="editingTarifa()!.category" name="category" required class="form-control">
+          <option value="juego">Juego Libre (Instalaciones)</option>
+          <option value="cumple">Cumpleaños</option>
+          <option value="excursion">Excursiones / Grupos</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Precio (€)</label>
+        <input type="number" [(ngModel)]="editingTarifa()!.price" name="price" required class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Unidad (ej. /hora, /niño)</label>
+        <input type="text" [(ngModel)]="editingTarifa()!.unit" name="unit" class="form-control" placeholder="/hora">
+      </div>
+      
+      <div class="form-group">
+        <label>Para quién (Who)</label>
+        <input type="text" [(ngModel)]="editingTarifa()!.who" name="who" class="form-control" placeholder="Niños menores de 12">
+      </div>
+
+      <div class="form-group">
+        <label>Nota adicional</label>
+        <input type="text" [(ngModel)]="editingTarifa()!.note" name="note" class="form-control" placeholder="1h trampolín + sala">
+      </div>
+
+      <div class="form-group">
+        <label>Etiqueta / Badge (ej: MÁS POPULAR, OFERTA)</label>
+        <input type="text" [(ngModel)]="editingTarifa()!.featuredTag" (input)="editingTarifa()!.isFeatured = !!editingTarifa()!.featuredTag" name="featuredTag" class="form-control" placeholder="Dejar en blanco si no tiene etiqueta">
+      </div>
+
+      <div class="form-group">
+        <label>URL de la Imagen</label>
+        <input type="text" [(ngModel)]="editingTarifa()!.image" name="image" class="form-control" placeholder="https://... o ruta local">
+        <div *ngIf="editingTarifa()!.image" style="margin-top: 0.5rem;">
+          <img [src]="getFullImageUrl(editingTarifa()!.image)" alt="Preview" style="max-width: 120px; max-height: 120px; border-radius: 8px; object-fit:cover; border: 1px solid #ddd;">
+        </div>
+      </div>
+
+      <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; padding-top: 1rem;">
+        <input type="checkbox" [(ngModel)]="editingTarifa()!.isPack" name="isPack" id="isPack" style="width: auto;">
+        <label for="isPack" style="margin: 0;">¿Es un Pack? (Acepta cantidades/mínimos)</label>
+      </div>
+
+      <div class="form-group" *ngIf="editingTarifa()!.isPack">
+        <label>Mínimo de Personas/Unidades</label>
+        <input type="number" [(ngModel)]="editingTarifa()!.minQuantity" name="minQuantity" min="1" class="form-control">
+      </div>
+
+      <div class="form-grid" *ngIf="editingTarifa()!.isPack && editingTarifa()!.category !== 'juego'" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="form-group">
+          <label>Base de personas incluida</label>
+          <input type="number" [(ngModel)]="editingTarifa()!.basePeopleCount" name="basePeopleCount" min="0" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Precio por persona extra (€)</label>
+          <input type="number" [(ngModel)]="editingTarifa()!.extraPrice" name="extraPrice" min="0" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelEdit()">Cancelar</button>
+        <button type="submit" class="btn-primary" [disabled]="!f.valid || loading()">
+          {{ editingTarifa()?.id ? 'Guardar Cambios' : 'Crear Tarifa' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,244 @@
+﻿using HopGalaxy.Api.Models;
+using HopGalaxy.Api.Services;
+using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using MongoDB.Driver;
+using MongoDB.Bson;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Configure JSON options for camelCase
+builder.Services.ConfigureHttpJsonOptions(options => {
+    options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+});
+builder.Services.AddSingleton<MongoDbService>();
+builder.Services.AddSingleton<StorageService>();
+builder.Services.AddSingleton<MigrationService>();
+builder.Services.AddSingleton<IEmailService, EmailService>();
+builder.Services.AddSingleton<GSBaseService>(); // Keep for now but unused
+
+// CORS
+var frontendUrl = builder.Configuration["App:FrontendUrl"] ?? "http://localhost:4200";
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins(frontendUrl, "http://localhost:4201") // Admin app on 4201
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+var app = builder.Build();
+
+// Migrate data on startup
+try
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var migration = scope.ServiceProvider.GetRequiredService<MigrationService>();
+        await migration.MigrateAsync();
+    }
+}
+catch (Exception ex)
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogWarning(ex, "Migration failed. MongoDB may not be available. Continuing without migration.");
+}
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseCors();
+
+// API Endpoints
+var api = app.MapGroup("/api");
+
+api.MapPost("/auth/login", async ([FromBody] LoginRequest request, MongoDbService mongo) =>
+{
+    var user = await mongo.Users.Find(u => u.Email == request.Email && u.Password == request.Password).FirstOrDefaultAsync();
+
+    if (user != null)
+    {
+        return Results.Ok(new { success = true, user = new { email = user.Email, nombre = user.Nombre } });
+    }
+    return Results.BadRequest(new { error = true, message = "Credenciales inválidas" });
+});
+
+api.MapGet("/auth/profile/{*email}", async (string email, MongoDbService mongo) =>
+{
+    var user = await mongo.Users.Find(u => u.Email == email).FirstOrDefaultAsync();
+    if (user != null)
+    {
+        return Results.Ok(user);
+    }
+    return Results.NotFound(new { error = true, message = "Usuario no encontrado" });
+});
+
+api.MapPost("/auth/profile", async ([FromBody] User updatedUser, MongoDbService mongo) =>
+{
+    var update = Builders<User>.Update
+        .Set(u => u.Nombre, updatedUser.Nombre)
+        .Set(u => u.Apellidos, updatedUser.Apellidos)
+        .Set(u => u.Telefono, updatedUser.Telefono)
+        .Set(u => u.CentroFavorito, updatedUser.CentroFavorito);
+
+    await mongo.Users.UpdateOneAsync(u => u.Email == updatedUser.Email, update);
+    return Results.Ok(new { success = true });
+});
+
+api.MapPost("/auth/register", async ([FromBody] RegisterRequest request, MongoDbService mongo) =>
+{
+    var exists = await mongo.Users.Find(u => u.Email == request.Email).AnyAsync();
+    if (exists)
+    {
+        return Results.BadRequest(new { error = true, message = "el usuario ya existe" });
+    }
+
+    await mongo.Users.InsertOneAsync(new User 
+    { 
+        Email = request.Email, 
+        Password = request.Password,
+        Nombre = request.Nombre,
+        Apellidos = request.Apellidos,
+        Telefono = request.Telefono,
+        FechaNacimiento = request.FechaNacimiento,
+        CentroFavorito = request.CentroFavorito
+    });
+
+    return Results.Ok(new { success = true });
+});
+
+api.MapPost("/auth/request-password-reset", async ([FromBody] ResetRequest request, MongoDbService mongo, IEmailService mailer, IConfiguration config) =>
+{
+    var user = await mongo.Users.Find(u => u.Email == request.Email).FirstOrDefaultAsync();
+    
+    if (user != null)
+    {
+        var resetUrl = $"{config["App:FrontendUrl"]}/cambiar-password?token=mock_token";
+        await mailer.SendPasswordResetAsync(request.Email, resetUrl);
+        return Results.Ok(new { success = true, message = "Email enviado" });
+    }
+    
+    return Results.BadRequest(new { error = true, message = "Usuario no encontrado" });
+});
+
+api.MapGet("/bookings/{*email}", async (string email, MongoDbService mongo) =>
+{
+    var bookings = await mongo.Bookings.Find(b => b.UserEmail == email).ToListAsync();
+    return Results.Ok(bookings);
+});
+
+api.MapPost("/bookings", async ([FromBody] BookingRequest request, MongoDbService mongo) =>
+{
+    await mongo.Bookings.InsertOneAsync(new Booking 
+    { 
+        UserEmail = request.Email, 
+        Details = BsonDocument.Parse(request.Details.GetRawText())
+    });
+    return Results.Ok(new { success = true });
+});
+
+api.MapGet("/consent/{*email}", async (string email, MongoDbService mongo) =>
+{
+    var consents = await mongo.Consents.Find(c => c.UserEmail == email).ToListAsync();
+    return Results.Ok(consents);
+});
+
+api.MapPost("/consent", async ([FromBody] ConsentRequest request, MongoDbService mongo) =>
+{
+    await mongo.Consents.InsertOneAsync(new Consent 
+    { 
+        UserEmail = request.Email, 
+        SignerName = request.SignerName,
+        Participants = request.Participants
+    });
+    return Results.Ok(new { success = true });
+});
+
+// Admin / Public Data Endpoints
+api.MapGet("/centers", async (MongoDbService mongo) => Results.Ok(await mongo.Centers.Find(_ => true).ToListAsync()));
+api.MapGet("/centers/{slug}", async (string slug, MongoDbService mongo) => 
+    await mongo.Centers.Find(c => c.Slug == slug).FirstOrDefaultAsync() is Center c ? Results.Ok(c) : Results.NotFound());
+
+api.MapGet("/tarifas", async (MongoDbService mongo) => Results.Ok(await mongo.Tarifas.Find(_ => true).ToListAsync()));
+api.MapGet("/tarifas/{category}", async (string category, MongoDbService mongo) => 
+    Results.Ok(await mongo.Tarifas.Find(t => t.Category == category).ToListAsync()));
+
+// Admin CRUD (Private/Protected in real apps, but simple for now)
+api.MapPost("/admin/tarifas", async ([FromBody] Tarifa t, MongoDbService mongo) => {
+    await mongo.Tarifas.InsertOneAsync(t);
+    return Results.Ok(new { success = true });
+});
+api.MapPut("/admin/tarifas/{id}", async (string id, [FromBody] Tarifa t, MongoDbService mongo) => {
+    t.Id = id;
+    await mongo.Tarifas.ReplaceOneAsync(x => x.Id == id, t);
+    return Results.Ok(new { success = true });
+});
+api.MapDelete("/admin/tarifas/{id}", async (string id, MongoDbService mongo) => {
+    await mongo.Tarifas.DeleteOneAsync(x => x.Id == id);
+    return Results.Ok(new { success = true });
+});
+
+api.MapPut("/admin/centers/{id}", async (string id, [FromBody] Center c, MongoDbService mongo) => {
+    c.Id = id;
+    await mongo.Centers.ReplaceOneAsync(x => x.Id == id, c);
+    return Results.Ok(new { success = true });
+});
+
+app.Run();
+
+// DTOs
+public class LoginRequest {
+    [JsonPropertyName("email")]
+    public string Email { get; set; } = string.Empty;
+    [JsonPropertyName("password")]
+    public string Password { get; set; } = string.Empty;
+}
+
+public class RegisterRequest {
+    [JsonPropertyName("nombre")]
+    public string Nombre { get; set; } = string.Empty;
+    [JsonPropertyName("apellidos")]
+    public string Apellidos { get; set; } = string.Empty;
+    [JsonPropertyName("email")]
+    public string Email { get; set; } = string.Empty;
+    [JsonPropertyName("telefono")]
+    public string Telefono { get; set; } = string.Empty;
+    [JsonPropertyName("fechaNacimiento")]
+    public string FechaNacimiento { get; set; } = string.Empty;
+    [JsonPropertyName("password")]
+    public string Password { get; set; } = string.Empty;
+    [JsonPropertyName("centroFavorito")]
+    public string CentroFavorito { get; set; } = string.Empty;
+}
+
+public class ResetRequest {
+    [JsonPropertyName("email")]
+    public string Email { get; set; } = string.Empty;
+}
+
+public class BookingRequest {
+    [JsonPropertyName("email")]
+    public string Email { get; set; } = string.Empty;
+    [JsonPropertyName("details")]
+    public JsonElement Details { get; set; }
+}
+
+public class ConsentRequest {
+    [JsonPropertyName("email")]
+    public string Email { get; set; } = string.Empty;
+    [JsonPropertyName("signerName")]
+    public string SignerName { get; set; } = string.Empty;
+    [JsonPropertyName("participants")]
+    public string Participants { get; set; } = string.Empty;
+}

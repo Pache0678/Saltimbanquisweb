@@ -1,0 +1,113 @@
+<div class="hero">
+    <video #heroVideo autoplay muted loop playsinline class="hero-video">
+        <source src="assets/Video_parque.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-tag">TRAMPOLINE PARK · MADRID</div>
+        <h1>
+            <span class="line1" style="display: block; font-size: 1.5rem; color: rgba(255,255,255,0.8); font-weight: 600; margin-bottom: 8px;">BIENVENIDOS A</span>
+            <span class="line2 highlight">Saltimbanquis club</span>
+        </h1>
+        <p class="hero-sub">El Trampoline Park donde puede disfrutar toda la familia. Ven a saltar y vivir una experiencia única.</p>
+        <div class="hero-btns">
+            <button class="btn-hero-primary" (click)="onReservaClick()">RESERVAR AHORA</button>
+            <a class="btn-hero-secondary" routerLink="/tarifas" style="display: inline-flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">VER TARIFAS</a>
+        </div>
+    </div>
+</div>
+
+<!-- Servicios -->
+<div class="section container">
+    <div class="section-header">
+        <div class="section-tag">🚀 Nuestros Servicios</div>
+        <h2>¿Qué puedes hacer en Saltimbanquis club?</h2>
+        <p>Diversión sin límites para todas las edades</p>
+    </div>
+    <div class="services-grid">
+        <div class="service-card" routerLink="/barajas/cumpleanos" style="cursor: pointer;">
+            <div class="service-img" style="background-color: rgba(255, 112, 67, 0.06); padding: 0; overflow: hidden;">
+                <img src="assets/servicio_cumpleanos.png" alt="Cumpleaños"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="service-body">
+                <h3>🎂 Cumpleaños</h3>
+                <p>Paquetes personalizados para celebrar tu día especial con trampolines.</p>
+                <div style="color: var(--primary); font-weight: 700; font-size: 0.9rem; margin-top: 16px;">Saber más →</div>
+            </div>
+        </div>
+        <div class="service-card" routerLink="/barajas/excursiones" style="cursor: pointer;">
+            <div class="service-img" style="background-color: rgba(92, 107, 192, 0.06); padding: 0; overflow: hidden;">
+                <img src="assets/servicio_excursiones.png" alt="Excursiones"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="service-body">
+                <h3>🎒 Excursiones</h3>
+                <p>Grupos escolares y organizados con monitor incluido.</p>
+                <div style="color: var(--primary); font-weight: 700; font-size: 0.9rem; margin-top: 16px;">Saber más →</div>
+            </div>
+        </div>
+        <div class="service-card" routerLink="/barajas/fiesta-privada" style="cursor: pointer;">
+            <div class="service-img" style="background-color: rgba(255, 112, 67, 0.06); padding: 0; overflow: hidden;">
+                <img src="assets/servicio_fiesta_privada.png" alt="Fiestas privadas"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="service-body">
+                <h3>✨ Fiestas privadas</h3>
+                <p>Alquila el parque completo para tu evento único y exclusivo.</p>
+                <div style="color: var(--primary); font-weight: 700; font-size: 0.9rem; margin-top: 16px;">Saber más →</div>
+            </div>
+        </div>
+        <div class="service-card" routerLink="/barajas/instalaciones" style="cursor: pointer;">
+            <div class="service-img" style="background-color: rgba(241, 196, 15, 0.06); padding: 0; overflow: hidden;">
+                <img src="assets/servicio_juego_libre.png" alt="Instalaciones"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="service-body">
+                <h3>🏗️ Instalaciones</h3>
+                <p>Amplias zonas de trampolines, foam pit y mucho más para disfrutar al máximo.</p>
+                <div style="color: var(--primary); font-weight: 700; font-size: 0.9rem; margin-top: 16px;">Ver más →</div>
+            </<!-- Centros -->
+<div class="centros-wrap">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-tag">🏟️ Nuestras Instalaciones</div>
+            <h2>Dos centros en Madrid</h2>
+            <p>Encuentra tu Saltimbanquis club más cercano</p>
+        </div>
+        <div class="centros-grid">
+            @for (centro of centers(); track centro.id) {
+                <div class="centro-card" [routerLink]="'/' + centro.slug" style="cursor: pointer; position: relative;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; border-radius: var(--radius-lg) var(--radius-lg) 0 0;"
+                        [style.background-color]="centro.slug === 'barajas' ? 'var(--primary)' : 'var(--secondary)'">
+                    </div>
+                    <div class="centro-badge" [style.background]="centro.slug === 'barajas' ? 'rgba(255, 112, 67, 0.1)' : 'rgba(92, 107, 192, 0.1)'" [style.color]="centro.slug === 'barajas' ? 'var(--primary)' : 'var(--secondary)'">
+                        {{ (centro.address?.split('·')?.length ?? 0) > 1 ? centro.address.split('·')[0] : centro.name }}
+                    </div>
+                    <h3>{{ centro.name }}</h3>
+                    <p class="address">{{ centro.address }}</p>
+
+                    <div style="margin: 24px 0; padding-top: 16px; border-top: 1px solid var(--border-light);">
+                        <div class="contact-info-item">
+                            <span class="ci-icon">📞</span>
+                            <span style="font-weight: 600;">{{ centro.phone }}</span>
+                        </div>
+                        <div class="contact-info-item" style="margin-top: 8px;">
+                            <span class="ci-icon">✉️</span>
+                            <span>{{ centro.email }}</span>
+                        </div>
+                    </div>
+
+                    <div class="aviso">
+                        El último pase finaliza 15 minutos antes del cierre
+                    </div>
+
+                    <div class="social-row" (click)="$event.stopPropagation()">
+                        <a *ngIf="centro.instagram" [href]="centro.instagram" target="_blank" class="social-btn">Instagram</a>
+                        <a *ngIf="centro.tiktok" [href]="centro.tiktok" target="_blank" class="social-btn">TikTok</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

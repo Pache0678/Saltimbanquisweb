@@ -1,0 +1,27 @@
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Hop Galaxy</h1>
+      <p>Admin Panel</p>
+    </div>
+    
+    <nav class="nav-menu">
+      <a routerLink="/tarifas" routerLinkActive="active" class="nav-item">
+        <span>💰</span> Tarifas
+      </a>
+      <a routerLink="/centros" routerLinkActive="active" class="nav-item">
+        <span>🏟️</span> Centros
+      </a>
+      <a routerLink="/faqs" routerLinkActive="active" class="nav-item">
+        <span>❓</span> Preguntas Frecuentes
+      </a>
+      <a routerLink="/servicios" routerLinkActive="active" class="nav-item disabled">
+        <span>🚀</span> Servicios
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

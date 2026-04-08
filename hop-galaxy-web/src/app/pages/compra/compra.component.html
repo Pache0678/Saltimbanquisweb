@@ -1,0 +1,53 @@
+<div class="faq-wrap" style="max-width: 900px;">
+    <div class="section-tag">Checkout</div>
+    <h2>Compra y Pago</h2>
+    
+    <div class="contact-grid" style="margin-top: 2rem; align-items: start;">
+        <div class="reg-box" style="padding: 2rem; width: 100%;" *ngIf="booking">
+            <h3 style="font-family: 'Baloo 2', cursive; margin-bottom: 1.5rem; color: var(--primary);">Resumen del Pedido</h3>
+            
+            <div *ngFor="let item of booking.items" style="border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+                    <span style="font-weight: bold; color: var(--primary); text-transform: capitalize;">{{ item.tipo === 'juego' ? 'Juego Libre' : (item.tipo === 'cumple' ? 'Cumpleaños' : 'Excursión') }}</span>
+                    <span style="font-weight: bold;">{{ item.priceDetails | number:'1.2-2' }} €</span>
+                </div>
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.3rem;">Saltimbanquis club {{ item.centro }}</div>
+                <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.3rem;">{{ item.fecha | date:'dd MMM yyyy' }} a las {{ item.hora }}</div>
+                <div style="font-size: 0.9rem; margin-top: 0.5rem; padding: 0.5rem; background: var(--surface); border-radius: 6px;">
+                    {{ item.description }}
+                </div>
+            </div>
+
+            <div style="border-top: 2px dashed var(--border); margin: 1rem 0; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: bold; font-size: 1.2rem;">TOTAL A PAGAR</span>
+                <span style="font-family: 'Baloo 2', cursive; font-size: 1.8rem; color: var(--primary); font-weight: 800;">{{ booking.total | number:'1.2-2' }} €</span>
+            </div>
+
+            <div class="aviso" style="margin-top: 2rem;">Te recordamos que todos los participantes deben tener un consentimiento firmado para acceder al parque.</div>
+        </div>
+
+        <div class="reg-box" style="padding: 2rem; width: 100%;">
+            <h3 style="font-family: 'Baloo 2', cursive; margin-bottom: 1.5rem; color: var(--primary);">Método de Pago</h3>
+            
+            <div style="background: var(--surface); padding: 1.5rem; border-radius: 12px; border: 2px solid var(--primary); margin-bottom: 1.5rem;">
+                <div style="font-weight: bold; margin-bottom: 0.5rem;">Tarjeta de Crédito / Débito</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Pagos seguros mediante la pasarela de Redsys. En el siguiente paso se le redirigirá de forma segura al banco.</p>
+            </div>
+
+            <div style="margin:1.2rem 0; font-size:0.82rem; color:var(--text-muted); line-height:1.6;">
+                <input type="checkbox" id="terms" style="margin-right: 0.5rem;" checked>
+                <label for="terms">He leído y acepto los <a routerLink="/aviso-legal" style="color:var(--primary);">términos y condiciones de compra</a>.</label>
+            </div>
+            
+            <button class="btn-submit" style="width: 100%; display: flex; justify-content: center; gap: 0.5rem;" (click)="onPay()" [disabled]="!booking">
+                <span>PAGAR</span>
+                <span *ngIf="booking">{{ booking.total | number:'1.2-2' }} €</span>
+            </button>
+            <div style="text-align: center; margin-top: 1rem;">
+               <a routerLink="/reserva" style="color: var(--text-muted); font-size: 0.85rem; text-decoration: none;">← Volver atrás</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+

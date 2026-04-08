@@ -1,0 +1,73 @@
+<div class="page-header">
+  <h2>Gestión de Preguntas Frecuentes (FAQs)</h2>
+  <div class="header-actions">
+    <button class="btn-primary" (click)="addNewFaq()">+ Añadir Pregunta</button>
+    <button class="btn-secondary" (click)="loadFaqs()">Recargar Datos</button>
+  </div>
+</div>
+
+<div *ngIf="error()" class="alert alert-danger">{{ error() }}</div>
+
+<div *ngIf="loading()" class="loading-state">
+  <div class="spinner"></div>
+  <p>Cargando datos...</p>
+</div>
+
+<div *ngIf="!loading() && !error()" class="content-grid">
+  <!-- List -->
+  <div class="card data-list">
+    <h3>Preguntas Actuales</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width: 60px;">Orden</th>
+          <th>Pregunta</th>
+          <th>Respuesta</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of faqs()">
+          <td><strong>#{{ f.order }}</strong></td>
+          <td><strong>{{ f.question }}</strong></td>
+          <td><span class="text-truncate" [title]="f.answer">{{ f.answer.length > 50 ? (f.answer | slice:0:50) + '...' : f.answer }}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-small btn-secondary" (click)="editFaq(f)">Editar</button>
+              <button class="btn-small btn-danger" *ngIf="f.id" (click)="deleteFaq(f.id)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Form -->
+  <div class="card data-form" *ngIf="editingFaq()">
+    <h3>{{ editingFaq()?.id ? 'Editar' : 'Nueva' }} Pregunta</h3>
+    <form (ngSubmit)="saveFaq()" #form="ngForm">
+      
+      <div class="form-group">
+        <label>Orden (Posición en la lista)</label>
+        <input type="number" [(ngModel)]="editingFaq()!.order" name="order" required class="form-control" style="width: 100px;">
+      </div>
+
+      <div class="form-group">
+        <label>Pregunta</label>
+        <input type="text" [(ngModel)]="editingFaq()!.question" name="question" required class="form-control" placeholder="Ej: ¿Hay aparcamiento?">
+      </div>
+
+      <div class="form-group">
+        <label>Respuesta</label>
+        <textarea [(ngModel)]="editingFaq()!.answer" name="answer" required class="form-control" rows="5" placeholder="Escribe aquí la respuesta..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelEdit()">Cancelar</button>
+        <button type="submit" class="btn-primary" [disabled]="!form.valid || loading()">
+          {{ editingFaq()?.id ? 'Guardar Cambios' : 'Añadir Pregunta' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

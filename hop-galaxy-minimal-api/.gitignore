@@ -1,0 +1,12 @@
+# .NET core
+bin/
+obj/
+appsettings.Development.json
+appsettings.Secrets.json
+.vs/
+.vscode/
+
+# User-specific files
+*.user
+*.userosscache
+*.sln.docstates

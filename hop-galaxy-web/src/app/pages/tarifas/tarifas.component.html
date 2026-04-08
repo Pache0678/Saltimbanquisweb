@@ -1,0 +1,69 @@
+<div class="tarifas-wrap">
+    <div class="tarifas-header">
+        <div class="section-tag">💰 Precios</div>
+        <h2>Tarifas</h2>
+        <p>Precios para todos. Sin sorpresas.</p>
+    </div>
+
+    <div class="tarifa-tabs">
+        <button class="ttab" [class.active]="activeTab === 'juego'" (click)="setTab('juego')">Juego libre</button>
+        <button class="ttab" [class.active]="activeTab === 'cumple'" (click)="setTab('cumple')">Cumpleaños</button>
+        <button class="ttab" [class.active]="activeTab === 'excursion'" (click)="setTab('excursion')">Excursiones</button>
+    </div>
+
+    <!-- Spinner / Loading state can be added here -->
+    <div *ngIf="loading()" style="text-align: center; padding: 2rem;">
+        <p>Cargando tarifas...</p>
+    </div>
+
+    <div class="tarifa-grid" *ngIf="!loading()">
+        <!-- Tarifa Juego -->
+        @if (activeTab === 'juego') {
+            @for (t of tarifasJuego(); track t.id) {
+                <div class="tarifa-card" [class.featured]="t.isFeatured">
+                    <div class="featured-tag" *ngIf="t.isFeatured">{{ t.featuredTag || 'Destacado' }}</div>
+                    <div class="tarifa-icon">
+                        <img [src]="t.image || ('assets/tarifa_' + t.name.toLowerCase().replace('/', '_').replace(' ', '_') + '.png')" alt="{{ t.name }}"
+                             onerror="this.src='assets/tarifa_junior.png'">
+                    </div>
+                    <div class="tarifa-name">{{ t.name }}</div>
+                    <div class="tarifa-who" *ngIf="t.who">{{ t.who }}</div>
+                    <div class="tarifa-price">{{ t.price === 0 ? 'Gratis' : t.price }}<span>{{ t.unit || ' €' }}</span></div>
+                    <div class="tarifa-note" *ngIf="t.note">{{ t.note }}</div>
+                </div>
+            }
+        }
+
+        <!-- Tarifa Cumpleaños -->
+        @if (activeTab === 'cumple') {
+            @for (t of tarifasCumple(); track t.id) {
+                <div class="tarifa-card" [class.featured]="t.isFeatured">
+                    <div class="featured-tag" *ngIf="t.isFeatured">{{ t.featuredTag || 'Recomendado' }}</div>
+                    <div class="tarifa-icon"><img [src]="t.image || 'assets/servicio_cumpleanos.png'" alt="{{ t.name }}"
+                            onerror="this.src='assets/servicio_cumpleanos.png'"
+                            style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%; margin: 0 auto;"></div>
+                    <div class="tarifa-name">{{ t.name }}</div>
+                    <div class="tarifa-who" *ngIf="t.who">{{ t.who }}</div>
+                    <div class="tarifa-price">{{ t.price }}<span>{{ t.unit || ' €' }}</span></div>
+                    <div class="tarifa-note" *ngIf="t.note">{{ t.note }}</div>
+                </div>
+            }
+        }
+
+        <!-- Tarifa Excursion -->
+        @if (activeTab === 'excursion') {
+            @for (t of tarifasExcursion(); track t.id) {
+                <div class="tarifa-card" [class.featured]="t.isFeatured">
+                    <div class="featured-tag" *ngIf="t.isFeatured">{{ t.featuredTag || 'Destacado' }}</div>
+                    <div class="tarifa-icon"><img [src]="t.image || 'assets/servicio_excursiones.png'" alt="{{ t.name }}"
+                            onerror="this.src='assets/servicio_excursiones.png'"
+                            style="width: 160px; height: 160px; object-fit: cover; border-radius: 50%; margin: 0 auto;"></div>
+                    <div class="tarifa-name">{{ t.name }}</div>
+                    <div class="tarifa-who" *ngIf="t.who">{{ t.who }}</div>
+                    <div class="tarifa-price">{{ t.price }}<span>{{ t.unit || ' €' }}</span></div>
+                    <div class="tarifa-note" *ngIf="t.note">{{ t.note }}</div>
+                </div>
+            }
+        }
+    </div>
+</div>

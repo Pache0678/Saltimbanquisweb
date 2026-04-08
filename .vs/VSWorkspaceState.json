@@ -1,0 +1,13 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\hop-galaxy-minimal-api",
+    "\\hop-galaxy-minimal-api\\bin",
+    "\\hop-galaxy-minimal-api\\Models",
+    "\\hop-galaxy-minimal-api\\obj",
+    "\\hop-galaxy-minimal-api\\Properties",
+    "\\hop-galaxy-minimal-api\\Services"
+  ],
+  "SelectedNode": "\\hop-galaxy-minimal-api\\Services\\MongoDbService.cs",
+  "PreviewInSolutionExplorer": false
+}

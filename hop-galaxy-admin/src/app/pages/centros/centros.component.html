@@ -1,0 +1,104 @@
+<div class="page-header">
+  <h2>Gestión de Centros</h2>
+  <button class="btn btn-primary" (click)="addNew()">+ Añadir Centro</button>
+</div>
+
+<div class="content-grid">
+  <!-- List Section -->
+  <div class="card">
+    <h3>Centros Registrados</h3>
+    
+    @if (loading()) {
+      <div class="loading-overlay">Cargando centros...</div>
+    } @else {
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Slug</th>
+              <th>Ciudad/Dirección</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (centro of centros(); track centro.id) {
+              <tr>
+                <td><strong>{{ centro.name }}</strong></td>
+                <td><code>{{ centro.slug }}</code></td>
+                <td>{{ centro.address }}</td>
+                <td>
+                  <button class="btn btn-outline" (click)="edit(centro)">Editar</button>
+                  <button class="btn btn-danger" (click)="delete(centro)">Eliminar</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 40px; color: #64748b;">
+                  No hay centros registrados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Form Section -->
+  @if (editingCentro()) {
+    <div class="card">
+      <h3>{{ editingCentro()?.id ? 'Editar Centro' : 'Nuevo Centro' }}</h3>
+      
+      <div class="form-group">
+        <label>Nombre del Centro</label>
+        <input type="text" [(ngModel)]="editingCentro()!.name" class="form-control" placeholder="Ej: Hop Galaxy Barajas">
+      </div>
+
+      <div class="form-group">
+        <label>Slug (URL)</label>
+        <input type="text" [(ngModel)]="editingCentro()!.slug" class="form-control" placeholder="Ej: barajas">
+      </div>
+
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" [(ngModel)]="editingCentro()!.address" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="text" [(ngModel)]="editingCentro()!.phone" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="editingCentro()!.email" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Instagram / TikTok (Opcional)</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <input type="text" [(ngModel)]="editingCentro()!.instagram" class="form-control" placeholder="Instagram">
+          <input type="text" [(ngModel)]="editingCentro()!.tiktok" class="form-control" placeholder="TikTok">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Horarios</label>
+        @for (row of editingCentro()!.schedules; track $index) {
+          <div class="schedule-row">
+            <input type="text" [(ngModel)]="row.day" class="form-control" placeholder="Día (Lun-Jue)">
+            <input type="text" [(ngModel)]="row.hours" class="form-control" placeholder="Horas (16:00 - 21:00)">
+            <button class="btn btn-danger" (click)="removeSchedule($index)">×</button>
+          </div>
+        }
+        <button class="btn btn-outline" style="width: 100%; margin-top: 8px;" (click)="addSchedule()">+ Añadir Horario</button>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-outline" (click)="cancel()">Cancelar</button>
+        <button class="btn btn-primary" (click)="save()">Guardar Cambios</button>
+      </div>
+    </div>
+  }
+</div>

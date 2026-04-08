@@ -1,0 +1,112 @@
+{
+  "users": [
+    {
+      "email": "ivan@gmail.com",
+      "password": "hola",
+      "nombre": "Ivan",
+      "apellidos": "Perez",
+      "telefono": "335353344",
+      "fechaNacimiento": "1222-11-11",
+      "centroFavorito": "Barajas"
+    },
+    {
+      "email": "sergio@gmail.com",
+      "password": "hola",
+      "nombre": "Sergio",
+      "apellidos": "Pacheco",
+      "telefono": "56335333",
+      "fechaNacimiento": "3222-02-23",
+      "centroFavorito": "Boadilla"
+    }
+  ],
+  "bookings": [
+    {
+      "userEmail": "ivan@gmail.com",
+      "details": {
+        "centro": "barajas",
+        "fecha": "2026-03-15",
+        "hora": "19:00",
+        "entradasInfantil": 8,
+        "entradasAdulto": 3,
+        "total": 94
+      },
+      "createdAt": "2026-03-17T15:50:05.3235249Z"
+    },
+    {
+      "userEmail": "ivan@gmail.com",
+      "details": {
+        "centro": "boadilla",
+        "fecha": "2026-03-15",
+        "hora": "19:00",
+        "entradasInfantil": 4,
+        "entradasAdulto": 0,
+        "total": 32
+      },
+      "createdAt": "2026-03-17T15:50:36.3305234Z"
+    },
+    {
+      "userEmail": "ivan@gmail.com",
+      "details": {
+        "centro": "barajas",
+        "fecha": "2026-03-04",
+        "hora": "19:00",
+        "entradasInfantil": 3,
+        "entradasAdulto": 2,
+        "total": 44
+      },
+      "createdAt": "2026-03-17T15:53:42.9225834Z"
+    },
+    {
+      "userEmail": "ivan@gmail.com",
+      "details": {
+        "tipo": "cumple",
+        "pack": "basico",
+        "centro": "barajas",
+        "fecha": "2026-02-25",
+        "hora": "18:00",
+        "entradasInfantil": 10,
+        "entradasAdulto": 2,
+        "numNinos": 10,
+        "numPersonas": 81,
+        "total": 150
+      },
+      "createdAt": "2026-03-17T16:05:45.9336038Z"
+    },
+    {
+      "userEmail": "ivan@gmail.com",
+      "details": {
+        "tipo": "juego",
+        "pack": "individual",
+        "centro": "boadilla",
+        "fecha": "3223-03-22",
+        "hora": "20:00",
+        "entradasInfantil": 7,
+        "entradasAdulto": 2,
+        "numNinos": 10,
+        "numPersonas": 20,
+        "total": 76
+      },
+      "createdAt": "2026-03-19T08:26:57.1048035Z"
+    }
+  ],
+  "consents": [
+    {
+      "userEmail": "ivan@gmail.com",
+      "signerName": "ssssqwsa",
+      "participants": "assassasa",
+      "signedAt": "2026-03-17T15:54:11.2799316Z"
+    },
+    {
+      "userEmail": "ivan@gmail.com",
+      "signerName": "Ivan",
+      "participants": "Manuek",
+      "signedAt": "2026-03-17T16:06:14.1833718Z"
+    },
+    {
+      "userEmail": "ivan@gmail.com",
+      "signerName": "jfdncudaNFNFDJD",
+      "participants": "SDSDDSSS",
+      "signedAt": "2026-03-19T08:27:08.6413654Z"
+    }
+  ]
+}

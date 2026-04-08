@@ -1,0 +1,75 @@
+<div class="detail-wrap">
+  <div class="detail-hero" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('assets/servicio_excursiones.png') center/cover;">
+    <div class="hero-content">
+       <div class="section-tag">🎒 Colegios y Grupos</div>
+      <h1>Excursiones Escolares</h1>
+      <p>Aprender saltando es mucho más divertido</p>
+    </div>
+  </div>
+
+  <div class="detail-content">
+    <div class="back-link">
+      <a (click)="goBack()">← Volver al centro</a>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-text">
+        <h2>La excursión perfecta</h2>
+        <p>Saltimbanquis Club es el destino ideal para excursiones escolares, campamentos de verano y celebraciones de fin de curso. Combinamos actividad física, coordinación y mucha diversión en un entorno seguro.</p>
+        
+        <div class="features-list">
+          <div class="feature-item">
+            <span class="icon">🏘️</span>
+            <div>
+              <h3>Grupos grandes</h3>
+              <p>Capacidad para recibir clases completas y múltiples grupos simultáneamente.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="icon">👨‍🏫</span>
+            <div>
+              <h3>Monitores cualificados</h3>
+              <p>Nuestro equipo supervisa y organiza juegos dirigidos durante toda la visita.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="icon">🥪</span>
+            <div>
+              <h3>Zona de Picnic</h3>
+              <p>Posibilidad de reservar zona para que los niños tomen su almuerzo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pricing-sidebar">
+        <div class="card pricing-card">
+          <div class="card-header">
+            <h3>Tarifas de Grupo</h3>
+          </div>
+          <div class="card-body">
+            <div *ngIf="loading()" style="text-align: center; padding: 1rem;">
+              <p>Cargando precios...</p>
+            </div>
+
+            <div *ngFor="let t of tarifas(); let last = last">
+              <div class="pack-item">
+                <h4>{{ t.name }}</h4>
+                <p>{{ t.note }}</p>
+                <div class="price">{{ t.price }}{{ t.unit || '€' }} <span *ngIf="t.who">/ {{ t.who }}</span></div>
+                <button class="btn-primary" (click)="selectPack(t.name.toLowerCase())">
+                  <span class="icon">{{ t.category === 'excursion' ? '🎒' : '✨' }}</span> Elegir {{ t.name }}
+                </button>
+              </div>
+              <hr *ngIf="!last">
+            </div>
+
+            <button *ngIf="tarifas().length > 0" class="btn-primary btn-cta" (click)="selectPack(tarifas()[0].name.toLowerCase())" style="margin-top: 1.5rem;">
+              🎒 Reservar ahora
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
